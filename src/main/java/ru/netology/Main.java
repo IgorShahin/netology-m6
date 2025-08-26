@@ -8,54 +8,54 @@ public class Main {
 
         String[] products = {"Молоко", "Хлеб", "Гречневая крупа"};
         int[] prices = {50, 14, 80};
-        int[] selectedQuantities = new int[products.length];
-        int totalSum = 0;
+        int[] basket = new int[products.length];
 
         System.out.println("Список возможных товаров для покупки:");
         for (int i = 0; i < products.length; i++) {
             System.out.println((i + 1) + ". " + products[i] + " " + prices[i] + " руб/шт");
         }
-        System.out.println();
 
         while (true) {
             System.out.println("Выберите товар и количество или введите end");
-            String input = scanner.nextLine();
+            String input = scanner.nextLine().trim();
 
-            if (input.equals("end")) {
+            if ("end".equalsIgnoreCase(input)) {
                 break;
             }
 
             String[] parts = input.split(" ");
+            if (parts.length != 2) {
+                System.out.println("Некорректный ввод! Нужно указать номер и количество, например: 1 2");
+                continue;
+            }
 
-            int productNumber = Integer.parseInt(parts[0]);
+            if (!parts[0].matches("\\d+") || !parts[1].matches("\\d+")) {
+                System.out.println("Ошибка: нужно вводить только числа!");
+                continue;
+            }
+
+            int productNumber = Integer.parseInt(parts[0]) - 1;
             int productCount = Integer.parseInt(parts[1]);
 
-            int arrayIndex = productNumber - 1;
-            int currentPrice = prices[arrayIndex];
+            if (productNumber < 0 || productNumber >= products.length || productCount <= 0) {
+                System.out.println("Некорректный номер продукта или количество!");
+                continue;
+            }
 
-            selectedQuantities[arrayIndex] += productCount;
-
-            totalSum += currentPrice * productCount;
+            basket[productNumber] += productCount;
         }
 
-        System.out.println();
-        System.out.println("Ваша корзина:");
-
-        boolean hasItems = false;
-        for (int i = 0; i < products.length; i++) {
-            if (selectedQuantities[i] > 0) {
-                hasItems = true;
-                int itemTotal = selectedQuantities[i] * prices[i];
-                System.out.println(products[i] + " " + selectedQuantities[i] + " шт " +
+        System.out.println("\nВаша корзина:");
+        int total = 0;
+        for (int i = 0; i < basket.length; i++) {
+            if (basket[i] > 0) {
+                int itemTotal = basket[i] * prices[i];
+                System.out.println(products[i] + " " + basket[i] + " шт " +
                         prices[i] + " руб/шт " + itemTotal + " руб в сумме");
+                total += itemTotal;
             }
         }
-
-        if (!hasItems) {
-            System.out.println("Корзина пуста");
-        } else {
-            System.out.println("Итого " + totalSum + " руб");
-        }
+        System.out.println("Итого: " + total + " руб");
 
         scanner.close();
     }
